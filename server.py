@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Optional
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi.encoders import jsonable_encoder
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import Image, ImageDraw
@@ -53,9 +54,12 @@ async def analyze_upload(file: UploadFile = File(...)):
     if not is_valid:
         raise HTTPException(status_code=400, detail=err_msg)
 
-    temp_path = save_temp_file(file_bytes, filename)
-    case = analyze_document(temp_path, original_filename=filename)
-    return JSONResponse(content=case)
+    try:
+        temp_path = save_temp_file(file_bytes, filename)
+        case = analyze_document(temp_path, original_filename=filename)
+        return JSONResponse(content=jsonable_encoder(case))
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Analysis error: {exc}")
 
 
 @app.post("/api/demo/{sample_key}")
@@ -68,8 +72,11 @@ def analyze_demo(sample_key: str):
     if not fpath.exists():
         raise HTTPException(status_code=404, detail=f"Sample file '{fname}' not found.")
 
-    case = analyze_document(str(fpath), original_filename=fname)
-    return JSONResponse(content=case)
+    try:
+        case = analyze_document(str(fpath), original_filename=fname)
+        return JSONResponse(content=jsonable_encoder(case))
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Benchmark error: {exc}")
 
 
 @app.get("/api/cases")

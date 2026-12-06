@@ -38,6 +38,23 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
+async function parseJsonSafe(res) {
+  const text = await res.text();
+  if (!text) {
+    throw new Error(`Server returned an empty response (HTTP ${res.status}).`);
+  }
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error(`Unexpected response from server (HTTP ${res.status}): ${text.slice(0, 160)}`);
+  }
+  if (!res.ok) {
+    throw new Error(data.detail || `Request failed (HTTP ${res.status}).`);
+  }
+  return data;
+}
+
 async function uploadAndAnalyze(file) {
   clearError();
   selectedFileBadge.textContent = `Selected: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
@@ -48,8 +65,7 @@ async function uploadAndAnalyze(file) {
     const form = new FormData();
     form.append('file', file);
     const res = await fetch('/api/analyze', { method: 'POST', body: form });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.detail || 'Analysis failed.');
+    const data = await parseJsonSafe(res);
     renderCase(data);
     await loadHistory();
   } catch (err) {
@@ -64,8 +80,7 @@ async function runDemo(sampleKey, label) {
   setLoading(true, `Running calibrated benchmark: ${label}...`);
   try {
     const res = await fetch(`/api/demo/${sampleKey}`, { method: 'POST' });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.detail || 'Benchmark failed.');
+    const data = await parseJsonSafe(res);
     renderCase(data);
     await loadHistory();
   } catch (err) {
@@ -79,7 +94,7 @@ async function loadHistory() {
   const strip = document.getElementById('historyStrip');
   try {
     const res = await fetch('/api/cases?limit=10');
-    const data = await res.json();
+    const data = await parseJsonSafe(res);
     const cases = data.cases || [];
     if (!cases.length) {
       strip.innerHTML = '<div class="empty-muted">No recent cases yet. Upload a document or run a benchmark above.</div>';
@@ -107,8 +122,7 @@ window.openSavedCase = async function(caseId) {
   clearError();
   try {
     const res = await fetch(`/api/cases/${caseId}`);
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.detail || 'Could not load case.');
+    const data = await parseJsonSafe(res);
     renderCase(data);
   } catch (err) {
     showError(err.message);
