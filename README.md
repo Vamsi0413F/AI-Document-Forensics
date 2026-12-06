@@ -141,13 +141,15 @@ cp .env.example .env
 - `GEMINI_API_KEY` — optional Google AI Studio key for Gemma 4 reasoning (runs offline deterministic fallback if omitted).
 - `TESSERACT_CMD` — optional path to `tesseract` if not in `PATH`.
 
-### Run the Web App
+### Run the Website (FastAPI + HTML/CSS/JS)
 
 ```bash
-streamlit run app.py
+uvicorn server:app --host 0.0.0.0 --port 8000
 ```
 
-Open `http://localhost:8501`.
+Open `http://localhost:8000`.
+
+*(Legacy Streamlit UI is also still available via `streamlit run app.py`.)*
 
 ### Run Tests
 

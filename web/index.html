@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VERIDOC — AI Document Forensics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">V</div>
+        <div>
+          <div class="brand-title">VERIDOC <span class="brand-tag">FORENSICS</span></div>
+          <div class="brand-sub">AI-Assisted Multi-Modal Document Screening Platform</div>
+        </div>
+      </div>
+      <div class="topbar-meta">
+        <span class="pill pill-ice">Gemma 4 + Deterministic Forensics</span>
+        <span class="pill pill-neutral">Screening Aid — Not Legal Proof</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Upload & Quick-Load Hero -->
+    <section class="panel upload-panel">
+      <div class="upload-grid">
+        <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload PDF or image for forensic analysis">
+          <input id="fileInput" type="file" accept=".pdf,.png,.jpg,.jpeg" hidden />
+          <div class="dropzone-icon">📄</div>
+          <div class="dropzone-title">Drop PDF or Image Here</div>
+          <div class="dropzone-sub">or <span class="link-accent">browse files</span> &bull; Supports PDF, PNG, JPG, JPEG (max 30 MB)</div>
+          <div id="selectedFileBadge" class="selected-file hidden"></div>
+        </div>
+
+        <div class="demo-box">
+          <div class="section-eyebrow">CALIBRATED BENCHMARKS</div>
+          <h2 class="demo-heading">Quick-Load Demo Documents</h2>
+          <p class="demo-desc">Test the full 4-layer forensic pipeline on calibrated samples spanning clean, elevated, and multi-vector tampered documents.</p>
+          <div class="demo-buttons">
+            <button class="btn btn-coral" data-demo="certificate_2026">
+              <span class="dot dot-coral"></span>
+              <span>Certificate 2026</span>
+              <small>High Concern</small>
+            </button>
+            <button class="btn btn-copper" data-demo="invoice_4582">
+              <span class="dot dot-copper"></span>
+              <span>Invoice 4582</span>
+              <small>Elevated</small>
+            </button>
+            <button class="btn btn-emerald" data-demo="certificate_genuine">
+              <span class="dot dot-emerald"></span>
+              <span>Genuine Cert</span>
+              <small>Low Concern</small>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="loadingBar" class="loading-bar hidden">
+        <div class="spinner"></div>
+        <span id="loadingText">Running multi-layer forensic analysis (Content, Formatting, Metadata, ELA, Gemma 4)...</span>
+      </div>
+      <div id="errorBanner" class="error-banner hidden"></div>
+    </section>
+
+    <!-- Recent Cases Strip -->
+    <section class="panel history-panel">
+      <div class="panel-header-row">
+        <div>
+          <div class="section-eyebrow">AUDIT TRAIL</div>
+          <h3 class="panel-title">Recent Forensic Cases</h3>
+        </div>
+        <button id="refreshHistoryBtn" class="btn-ghost">Refresh</button>
+      </div>
+      <div id="historyStrip" class="history-strip">
+        <div class="empty-muted">No recent cases yet. Upload a document or run a benchmark above.</div>
+      </div>
+    </section>
+
+    <!-- Active Forensic Dashboard -->
+    <section id="dashboard" class="dashboard hidden">
+      <!-- Overall Concern Banner -->
+      <div id="summaryBanner" class="panel summary-banner">
+        <div class="summary-left">
+          <div id="overallBadge" class="concern-badge">LOW CONCERN</div>
+          <div>
+            <h1 id="docTitle" class="doc-title">Document.pdf</h1>
+            <div id="docMetaLine" class="doc-meta-line">PDF &bull; 1 page &bull; SHA-256</div>
+          </div>
+        </div>
+        <div class="summary-metrics">
+          <div class="metric-box">
+            <div class="metric-val" id="metricTotal">0</div>
+            <div class="metric-lbl">Findings</div>
+          </div>
+          <div class="metric-box metric-coral">
+            <div class="metric-val" id="metricHigh">0</div>
+            <div class="metric-lbl">High</div>
+          </div>
+          <div class="metric-box metric-copper">
+            <div class="metric-val" id="metricMed">0</div>
+            <div class="metric-lbl">Medium</div>
+          </div>
+          <div class="metric-box metric-emerald">
+            <div class="metric-val" id="metricLow">0</div>
+            <div class="metric-lbl">Low</div>
+          </div>
+          <div class="metric-box metric-ice">
+            <div class="metric-val" id="metricCoverage">0/10</div>
+            <div class="metric-lbl">Checks</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Category Cards -->
+      <div class="categories-grid" id="categoriesGrid"></div>
+
+      <!-- Main 2-Column Workspace -->
+      <div class="workspace-grid">
+        <!-- Left Column: Evidence, Hypotheses, Origin, Gemma AI -->
+        <div class="workspace-col">
+          <div class="panel">
+            <div class="panel-header-row">
+              <div>
+                <div class="section-eyebrow">TRACEABLE OBSERVATIONS</div>
+                <h3 class="panel-title">Forensic Evidence</h3>
+              </div>
+              <div class="filter-tabs" id="evidenceFilters">
+                <button class="filter-btn active" data-sev="ALL">All</button>
+                <button class="filter-btn" data-sev="HIGH">High</button>
+                <button class="filter-btn" data-sev="MEDIUM">Medium</button>
+                <button class="filter-btn" data-sev="LOW">Low</button>
+              </div>
+            </div>
+            <div id="evidenceList" class="evidence-list"></div>
+          </div>
+
+          <div class="panel amethyst-panel">
+            <div class="panel-header-row">
+              <div>
+                <div class="section-eyebrow amethyst-text">AI REASONING LAYER</div>
+                <h3 class="panel-title">Gemma 4 Forensic Assessment</h3>
+              </div>
+              <span id="aiSourceTag" class="pill pill-amethyst">Gemma 4</span>
+            </div>
+            <p id="aiAssessmentText" class="ai-text"></p>
+          </div>
+
+          <div class="two-mini-grid">
+            <div class="panel">
+              <div class="section-eyebrow">CORRELATION</div>
+              <h3 class="panel-title">Tampering Hypotheses</h3>
+              <div id="hypothesesList" class="stack-list"></div>
+            </div>
+            <div class="panel">
+              <div class="section-eyebrow">PROVENANCE</div>
+              <h3 class="panel-title">Origin Indicators</h3>
+              <div id="originIndicators" class="stack-list"></div>
+              <div class="disclaimer-note">Indicators are screening signals, not conclusive proof.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Visual Region Inspector, Checklist, Metadata, Exports -->
+        <div class="workspace-col">
+          <div class="panel">
+            <div class="panel-header-row">
+              <div>
+                <div class="section-eyebrow">ERROR LEVEL ANALYSIS (ELA)</div>
+                <h3 class="panel-title">Suspicious Document Regions</h3>
+              </div>
+              <div id="pageSwitcher" class="page-switcher"></div>
+            </div>
+            <div class="viewer-frame">
+              <img id="pagePreviewImg" alt="Document forensic preview" />
+            </div>
+            <div id="regionsList" class="regions-list"></div>
+          </div>
+
+          <div class="panel">
+            <div class="section-eyebrow">HUMAN-IN-THE-LOOP</div>
+            <h3 class="panel-title">Manual Verification Checklist</h3>
+            <div id="checklist" class="checklist"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header-row">
+              <div>
+                <div class="section-eyebrow">FILE INTEGRITY &amp; REPORTS</div>
+                <h3 class="panel-title">Export &amp; Metadata</h3>
+              </div>
+            </div>
+            <div class="export-row">
+              <a id="exportPdfBtn" class="btn-export btn-sapphire" target="_blank">Download PDF Report</a>
+              <a id="exportMdBtn" class="btn-export btn-ice" target="_blank">Download Markdown</a>
+              <a id="exportJsonBtn" class="btn-export btn-ghost-link" target="_blank">Download JSON</a>
+            </div>
+            <div id="fileDetailsBox" class="file-details-box"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>VERIDOC &bull; Team Inception &bull; Hacktoberfest Hack Day — Coimbatore 2026</span>
+    <span>Automated forensic screening platform &mdash; human verification required for formal conclusions</span>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
