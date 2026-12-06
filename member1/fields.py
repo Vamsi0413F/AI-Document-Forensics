@@ -123,6 +123,9 @@ def extract_fields(text: str) -> dict:
         r"\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}"
         r"|"
         r"\d{4}[\/\-.]\d{1,2}[\/\-.]\d{1,2}"
+        r"|"
+        r"(?:January|February|March|April|May|June|July|August|September|October|November|December|"
+        r"Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\s+\d{1,2},?\s+\d{4}"
         r")\b"
     )
 
