@@ -1,20 +1,33 @@
 # Python
 __pycache__/
-*.pyc
+*.py[cod]
 *.pyo
+*$py.class
 
-# Virtual environment
+# Virtual environments
 .venv/
 venv/
+env/
 
 # Environment variables
 .env
 
-# IDE
+# IDE & OS
 .vscode/
 .idea/
+.DS_Store
+__MACOSX/
 
-# Local test documents
+# Runtime database & generated reports
+*.db
+storage/*.db
+reports/
+test_documents/Report_*.pdf
+
+# Archives
+*.zip
+
+# Local ad-hoc test documents
 /authentic.pdf
 /modified.pdf
 /image_sample.pdf

@@ -1,0 +1,10 @@
+.venv/
+.git/
+__pycache__/
+*.pyc
+.env
+.DS_Store
+storage/*.db
+reports/
+test_documents/Report_*.pdf
+*.zip

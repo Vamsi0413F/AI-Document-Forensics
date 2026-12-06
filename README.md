@@ -1,95 +1,55 @@
-# AI-Document-Forensics
-
 # VERIDOC — AI-Powered Document Forensics
 
 > An AI-assisted document forensic screening platform that analyzes PDFs and images for content inconsistencies, formatting anomalies, metadata irregularities, suspicious visual regions, and other forensic indicators.
+
+> **Forensic Principle:** VERIDOC does **not** claim to definitively classify a document as genuine or forged. Instead, it surfaces explainable forensic indicators, correlates multi-modal signals, and provides a structured manual verification workflow for human reviewers.
+
+---
 
 ## Team
 
 **Team Name:** Inception
 
-| Member | Contribution |
-| ------ | ------------ |
-| Harish | Document Intelligence — text extraction, OCR, content consistency and document-level anomaly detection |
-| Abhijith | Forensic Analysis — formatting analysis, metadata extraction, visual analysis and SHA-256 fingerprinting |
-| Rajaneesh | AI & Risk Engine — Gemma-based reasoning, evidence interpretation, tampering hypotheses and risk assessment |
-| Vamsi krishna | Frontend & System Integration — dashboard, document workflow, module integration, evidence visualization, reports, testing and demo |
+| Member | Layer | Contribution |
+| ------ | ----- | ------------ |
+| Harish | Document Intelligence (`member1/`) | Document ingestion, PyMuPDF text & Tesseract OCR extraction, field parsing, and content consistency analysis |
+| Abhijith | Forensic Analysis (`member2/`) | SHA-256 fingerprinting, formatting analysis, metadata extraction, and embedded visual element inspection |
+| Rajaneesh | AI & Risk Engine (`member3/`) | Evidence normalization (`EVD-*`), Gemma 4 structured reasoning (`gemma-4-26b-a4b-it`), and unified pipeline orchestration |
+| Vamsi krishna | Frontend & System Integration (`frontend/`, `pipeline/`, `analysis/`, `storage/`, `app.py`) | Streamlit dashboard, ELA & bounding-box visualizer, risk & hypothesis engine, SQLite case history, PDF/Markdown/JSON reports, testing, and deployment |
+
+---
 
 ## Problem Statement
 
 ### The Problem
-
-Digital documents such as certificates, invoices, identification documents, letters and official records can be modified using readily available editing tools.
-
-Traditional verification often requires manual inspection of:
-
-- Text consistency
-- Dates and identification numbers
-- Fonts and formatting
-- Document metadata
-- Images and visual regions
-- Digital file properties
-
-This process can be time-consuming and difficult to scale.
-
-A small alteration may not be immediately visible to a human reviewer, especially when the document appears visually authentic.
-
-VERIDOC addresses this problem by providing an automated first-level forensic screening system that identifies suspicious indicators and organizes them into an explainable evidence report.
+Digital documents such as certificates, invoices, identification records, and official letters can be altered with readily available editing tools. Manual verification requires inspecting text consistency, dates, IDs, fonts, metadata, embedded images, and file hashes—a slow process that does not scale and often misses subtle localized edits.
 
 ### Why We Chose This Problem
+Document manipulation affects educational institutions, employers, financial workflows, and administrative systems. VERIDOC gives reviewers an automated, explainable first-level screening tool that highlights what deserves closer human inspection.
 
-Document manipulation is a practical, everyday problem affecting educational institutions, businesses, financial organizations and administrative systems.
-
-We chose this problem because modern document editing tools make manipulation increasingly accessible, while verification is still heavily dependent on manual inspection.
-
-Our goal is not to replace human verification, but to provide investigators and reviewers with a faster way to identify which parts of a document deserve closer examination.
+---
 
 ## Solution
 
-VERIDOC is an AI-assisted document forensic screening platform.
+VERIDOC accepts a PDF or image (`PDF`, `PNG`, `JPG`, `JPEG`) and runs independent forensic checks across:
+- **Content & OCR Integrity** — extracts text (with Tesseract OCR fallback for scanned PDFs), checks field consistency, detects hidden/off-canvas white text, Cyrillic homoglyphs, and mixed date formats.
+- **Formatting Forensics** — inspects font families, inline font switching, and baseline size jitter.
+- **Metadata Forensics** — audits PDF Creator/Producer signatures, creation vs. modification timestamp gaps or inversions, stripped metadata, and image EXIF tags.
+- **Visual Forensics & ELA** — performs Error Level Analysis (ELA) and inspects embedded raster objects to highlight suspicious bounding-box regions.
+- **Cryptographic Fingerprinting** — computes SHA-256 and MD5 file hashes.
+- **AI-Assisted Reasoning** — synthesizes evidence with Gemma 4 (with a deterministic offline fallback when no API key is configured).
 
-A user uploads a PDF or image, after which the system performs multiple independent forensic checks covering:
-
-- Document content
-- Formatting and structure
-- Metadata
-- Visual regions
-- Digital fingerprinting
-
-The collected evidence is then aggregated and passed to an AI reasoning layer to generate contextual forensic observations and possible tampering hypotheses.
-
-The final result is presented through an interactive dashboard containing evidence, suspicious regions, risk assessment, origin indicators and recommended manual verification actions.
-
-VERIDOC does not claim to definitively classify a document as genuine or forged. Instead, it identifies forensic indicators that may warrant further investigation.
-
-### Key Features
-
-- **🔍 Content Consistency Analysis** — Identifies inconsistencies in extracted document information such as dates, names, identifiers and other repeated values.
-- **🧾 Formatting & Metadata Forensics** — Analyzes fonts, font sizes, layout characteristics, document metadata and digital file properties.
-- **🖼️ Visual Evidence & Suspicious Regions** — Identifies document regions and visual elements that require further examination and displays them using page-level visual indicators.
-- **🕵️ Evidence-Based Risk Analysis** — Aggregates forensic findings, uses AI-assisted reasoning to generate possible tampering hypotheses, and provides a structured manual verification workflow.
+---
 
 ## Innovation and Differentiation
 
-VERIDOC combines multiple forensic signals instead of relying on a single binary fake/real classifier.
-
-The system separates:
+VERIDOC separates:
 
 **Evidence → Interpretation → Hypothesis → Human Verification**
 
-For example, detecting an unusual font is treated as evidence rather than automatically declaring the document forged.
+Instead of a black-box real/fake score, every finding is preserved as a traceable evidence item (`E01`, `E02`, ...), mapped to tampering hypotheses, paired with benign explanations, and exported with an investigator checklist.
 
-The platform combines:
-
-- Content-level analysis
-- Formatting analysis
-- Metadata analysis
-- Visual analysis
-- Cryptographic fingerprinting
-- AI-assisted reasoning
-- Human-in-the-loop verification
-
-This multi-signal approach makes the result more explainable than a simple black-box authenticity prediction.
+---
 
 ## Technical Implementation
 
@@ -97,36 +57,116 @@ This multi-signal approach makes the result more explainable than a simple black
 
 ```mermaid
 flowchart TD
-
-    A[User Uploads PDF / Image] --> B[Document Processing]
-
-    B --> C[Content Analysis]
-    B --> D[Formatting Analysis]
-    B --> E[Metadata Analysis]
-    B --> F[Visual Analysis]
-    B --> G[SHA-256 Fingerprinting]
-
-    C --> H[Evidence Aggregation]
-    D --> H
-    E --> H
-    F --> H
+    A[User Uploads PDF / Image] --> B[Document Ingestion & Hashing]
+    B --> C[Member 1: Text / OCR / Consistency]
+    B --> D[Member 2: Format / Metadata / Visual / SHA-256]
+    B --> E[Analysis Layer: ELA / Homoglyphs / Fonts]
+    C --> F[Member 3 & 4: Evidence Aggregation]
+    D --> F
+    E --> F
+    F --> G[Gemma 4 Reasoning / Offline Fallback]
+    F --> H[Forensic Risk & Hypothesis Engine]
     G --> H
+    H --> I[Streamlit Forensic Dashboard]
+    I --> J[PDF / Markdown / JSON Export]
+    I --> K[(SQLite Case History)]
+```
 
-    H --> I[AI Reasoning / Gemma]
+### Repository Structure
 
-    I --> J[Tampering Hypotheses]
-    H --> K[Forensic Risk Engine]
+```text
+AI-Document-Forensics/
+├── app.py                      # Streamlit entry point
+├── requirements.txt            # Python dependencies
+├── Dockerfile                  # Container build for web deployment
+├── .env.example                # Environment variable template
+├── member1/                    # Ingestion, PyMuPDF/OCR extraction, fields, consistency
+├── member2/                    # SHA-256, formatting, metadata, visual elements
+├── member3/                    # Evidence mapping, Gemma 4 reasoning, master pipeline
+├── analysis/                   # ELA visual scanner, homoglyph/hidden-text, font & metadata checks
+├── pipeline/                   # Unified orchestrator, risk engine, PDF/MD/JSON report generator
+├── ai/                         # Gemma fallback reasoning engine
+├── frontend/                   # Streamlit dashboard, components, and forensic dark theme
+├── storage/                    # SQLite case history persistence
+├── utils/                      # File validation, temp storage, hashing
+├── test_documents/             # Benchmark sample generator & verification script
+└── tests/                      # Unit & end-to-end pipeline tests
+```
 
-    J --> K
+---
 
-    K --> L[VERIDOC Case Object]
+## Implementation During the Hackathon
 
-    L --> M[Forensic Dashboard]
+- Built the 4-member modular pipeline (`member1` through `member3` + integrated `frontend/`, `pipeline/`, `analysis/`, `storage/`).
+- Added scanned-PDF OCR fallback in `member1/extraction.py`, ELA bounding-box visualization in `analysis/visual.py`, SQLite case history in `storage/database.py`, and ReportLab PDF / Markdown / JSON report exports in `pipeline/report_generator.py`.
+- Created calibrated benchmark documents (`Certificate_Genuine.pdf`, `Invoice_4582.pdf`, `Certificate_2026.pdf`) and automated tests in `tests/`.
 
-    M --> N[Evidence]
-    M --> O[Suspicious Regions]
-    M --> P[Origin Indicators]
-    M --> Q[Manual Verification]
-    M --> R[Export Report]
+---
 
-    M --> S[(SQLite Case History)]
+## Open Source and AI Usage
+
+- **Streamlit** (`streamlit`) — interactive web dashboard
+- **PyMuPDF** (`pymupdf`) & **pdfplumber** — PDF parsing, rendering, metadata, and font-span inspection
+- **Tesseract OCR** (`pytesseract`) & **Pillow** (`pillow`) — OCR fallback and image processing
+- **OpenCV** (`opencv-python-headless`) & **NumPy** — Error Level Analysis (ELA) and contour bounding-box detection
+- **ReportLab** (`reportlab`) — PDF forensic report generation
+- **Google GenAI SDK** (`google-genai`) with **Gemma 4** (`gemma-4-26b-a4b-it`) — structured forensic reasoning over deterministic evidence (never fabricates observations; falls back cleanly to a deterministic reasoning matrix when `GEMINI_API_KEY` is unset)
+
+---
+
+## Setup and Usage
+
+### Prerequisites
+- Python 3.10+
+- Tesseract OCR (`brew install tesseract` on macOS, or `apt-get install tesseract-ocr` on Linux)
+
+### Local Setup
+
+```bash
+git clone https://github.com/Vamsi0413F/AI-Document-Forensics.git
+cd AI-Document-Forensics
+
+python3 -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+### Environment Variables (Optional)
+Copy `.env.example` to `.env`:
+
+```bash
+cp .env.example .env
+```
+
+- `GEMINI_API_KEY` — optional Google AI Studio key for Gemma 4 reasoning (runs offline deterministic fallback if omitted).
+- `TESSERACT_CMD` — optional path to `tesseract` if not in `PATH`.
+
+### Run the Web App
+
+```bash
+streamlit run app.py
+```
+
+Open `http://localhost:8501`.
+
+### Run Tests
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+---
+
+## Challenges and Learnings
+
+- **Cross-module schema alignment:** Normalizing findings from Member 1, Member 2, Member 3, and local ELA/content analyzers into a single evidence schema (`E01..E0N`) without dropping bounding boxes or double-counting categories.
+- **False-positive control:** Ensuring bold/italic style variants of the same font family and written date formats (`October 12, 2024`) do not trigger false tampering alerts on genuine documents.
+- **Graceful AI degradation:** Designing the Gemma 4 reasoning layer so the deterministic forensic pipeline and dashboard remain fully functional even without an API key.
+
+---
+
+## Credits and License
+
+Built by **Team Inception** for **Hacktoberfest Hack Day — Coimbatore 2026** (INIT CLUB × iDEA CLUB × MLH).
+
+Licensed under the [MIT License](./LICENSE).
