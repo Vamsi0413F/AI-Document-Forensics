@@ -1,5 +1,7 @@
 # VERIDOC — AI-Powered Document Forensics
 
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Vamsi0413F/AI-Document-Forensics)
+
 > An AI-assisted document forensic screening platform that analyzes PDFs and images for content inconsistencies, formatting anomalies, metadata irregularities, suspicious visual regions, and other forensic indicators.
 
 > **Forensic Principle:** VERIDOC does **not** claim to definitively classify a document as genuine or forged. Instead, it surfaces explainable forensic indicators, correlates multi-modal signals, and provides a structured manual verification workflow for human reviewers.
